@@ -1,9 +1,18 @@
 import streamlit as st
 from langgraph_backend import chatbot
 from langchain_core.messages import HumanMessage
+import uuid
 
-# st.session_state -> dict -> 
-CONFIG = {'configurable': {'thread_id': 'thread-1'}}
+if "thread_id" not in st.session_state:
+    st.session_state.thread_id = str(uuid.uuid4())
+
+CONFIG = {"configurable": {"thread_id": st.session_state.thread_id}}
+
+def clear_chat_history():
+    st.session_state.message_history = []
+    st.session_state.thread_id = str(uuid.uuid4()) # Naya thread shuru karein
+
+st.sidebar.button('Clear Chat History', on_click=clear_chat_history)
 
 if 'message_history' not in st.session_state:
     st.session_state['message_history'] = []
@@ -31,7 +40,7 @@ if user_input:
         ai_message = st.write_stream(
             message_chunk.content for message_chunk, metadata in chatbot.stream(
                 {'messages': [HumanMessage(content=user_input)]},
-                config= {'configurable': {'thread_id': 'thread-1'}},
+                config=CONFIG,
                 stream_mode= 'messages'
             )
         )
